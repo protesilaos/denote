@@ -481,14 +481,13 @@ of the following:
 
 - =title=: Prompt for the title of the new note ([[#h:403422a7-7578-494b-8f33-813874c12da3][The ~denote-history-completion-in-prompts~ option]]).
 
-- =keywords=: Prompts with completion for the keywords of the new note.
-  Available candidates are those specified in the user option
-  ~denote-known-keywords~.  If the user option ~denote-infer-keywords~
+- =keywords=: Prompts with completion for the keywords of the new
+  note. Available candidates are those specified in the user option
+  ~denote-known-keywords~. If the user option ~denote-infer-keywords~
   is non-nil, keywords in existing note file names are included in the
-  list of candidates.  The =keywords= prompt uses
-  ~completing-read-multiple~, meaning that it can accept multiple
-  keywords separated by a comma (or whatever the value of ~crm-separator~
-  is).
+  list of candidates. Internall, the =keywords= prompt uses the
+  function ~completing-read-multiple~, meaning that it can accept
+  multiple keywords ([[#h:470897d3-827c-46fb-8813-bc807f0e709b][Input multiple keywords at the minibuffer prompt]]).
 
 - =file-type=: Prompts with completion for the file type of the new
   note.  Available candidates are those specified in the user option
@@ -548,6 +547,39 @@ Finally, this user option only affects the interactive use of the
 ~denote~ or other relevant commands (advanced users can call it from
 Lisp). In Lisp usage, the behaviour is always what the caller
 specifies, based on the supplied arguments.
+
+**** Input multiple keywords at the minibuffer prompt
+:PROPERTIES:
+:CUSTOM_ID: h:470897d3-827c-46fb-8813-bc807f0e709b
+:END:
+
+Users can input more than one keyword at the relevant prompt by adding
+a comma or whatever is the default value of the ~crm-separator~
+variable is ([[#h:f9204f1f-fcee-49b1-8081-16a08a338099][The ~denote-prompts~ option]]). As soon as the comma is
+added, the minibuffer will start a new completion to fill in the next
+keyword.
+
+Users of Org mode may be used to input the colon (=:=) as a separator
+for tags, such as when invoking the command ~org-set-tags-command~.
+Internally, Org achieves this by binding the ~crm-separator~ to a
+specific value, whereas Denote does not touch that variable.
+
+Users who want Denote to use the colon in addition to the comma can
+add this to their configuration:
+
+#+begin_src emacs-lisp
+(define-advice denote-keywords-prompt (:around (&rest args) prot)
+  (let ((crm-separator (propertize "[ \t]*[,:][ \t]*" 'separator "[,:]" 'description "comma or colon separated list")))
+    (apply args)))
+#+end_src
+
+More generally, the occurence of the text =[,:]= in the above snippet
+can be updated to use the desired characters. In Emacs Lisp regular
+expression notation the =[abc]= represents a set of the characters,
+=a=, =b=, and =c=.
+
+When in doubt, use the Denote defaults: they are designed to work with
+Emacs conventions.
 
 *** The ~denote-history-completion-in-prompts~ option
 :PROPERTIES:
@@ -7421,17 +7453,17 @@ Denote is meant to be a collective effort.  Every bit of help matters.
 + Ideas and/or user feedback :: Aaron Jensen, Abin Simon, Aditya
   Yadav, Alan Schmitt, Aleksandr Vityazev, Alex Griffin, Alex
   Hirschfeld, Alexis Purslane, Alfredo Borrás, Ali Bozorgzadeh, Alp
-  Eren Kose, André Bering, Ashton Wiersdorf, Bhargav Kulkarni,
-  Benjamin Kästner, Claudio Migliorelli, Claudiu Tănăselia, Colin
-  McLear, Cosmin-Octavian C, Damien Cassou, Davi Ramos, Elias Storms,
-  Federico Stilman, Florian, Frédéric Willem Frank Ehmsen, Glenna D.,
-  Guo Yong, Hanspeter Gisler Harold Ollivier, Honza Pokorný,
-  IceAsteroid, Jack Baty, Jay Rajput, Jean-Charles Bagneris, Jeff
-  Valk, Jens Östlund, Jeremy Friesen, Jonathan Sahar, Johan Bolmsjö,
-  Jonas Großekathöfer, Jousimies, Juanjo Presa, Julian Hoch, Kai von
-  Fintel, Kaushal Modi, Kevin Izevbigie, Kolmas, Lukas C. Bossert, M.
-  Hadi Timachi, Maikol Solis, Mark Olson, Michael Jones, Mirko
-  Hernandez, Morten Kjeldgaard, Niall Dooley, Nick Bell, Nicola
+  Eren Kose, André Bering, Ashish Panigrahi, Ashton Wiersdorf, Bhargav
+  Kulkarni, Benjamin Kästner, Claudio Migliorelli, Claudiu Tănăselia,
+  Colin McLear, Cosmin-Octavian C, Damien Cassou, Davi Ramos, Elias
+  Storms, Federico Stilman, Florian, Frédéric Willem Frank Ehmsen,
+  Glenna D., Guo Yong, Hanspeter Gisler Harold Ollivier, Honza
+  Pokorný, IceAsteroid, Jack Baty, Jay Rajput, Jean-Charles Bagneris,
+  Jeff Valk, Jens Östlund, Jeremy Friesen, Jonathan Sahar, Johan
+  Bolmsjö, Jonas Großekathöfer, Jousimies, Juanjo Presa, Julian Hoch,
+  Kai von Fintel, Kaushal Modi, Kevin Izevbigie, Kolmas, Lukas C.
+  Bossert, M. Hadi Timachi, Maikol Solis, Mark Olson, Michael Jones,
+  Mirko Hernandez, Morten Kjeldgaard, Niall Dooley, Nick Bell, Nicola
   Gnecco, Oliver Epper, Paul van Gelder, Peter Prevos, Peter Smith,
   Riccardo Giannitrapani, Rory Molinari, Samuel W. Flint, Sergio Rey,
   Suhail Singh, Shreyas Ragavan, Stefan Thesing, Summer Emacs, Sven
