@@ -2053,7 +2053,7 @@ If REVERSE is nil, use the value of the user option
             "\n"
             (propertize "No more matching files" 'face 'warning))))
 
-(defun denote-sort-dired--get-files (regexp component reverse-sort exclude-regexp files directory)
+(defun denote-sort-dired--get-files (regexp component reverse-sort exclude-regexp directory)
   "Do the work of `denote-sort-dired' to match and sort the FILES.
 Apply REGEXP to narrow FILES and EXCLUDE-REGEXP to omit matches from the
 resulting list.
@@ -2062,32 +2062,26 @@ If FILES is nil, search for them in the variable `denote-directory',
 and then collect them relative to DIRECTORY.
 
 At all times, sort by COMPONENT and do REVERSE-SORT if it is non-nil."
-  (if files
-      (setq files (denote-sort-files files component reverse-sort)
-            files (seq-filter (lambda (file) (string-match-p regexp file)) files)
-            files (seq-remove (lambda (file) (when exclude-regexp (string-match-p exclude-regexp file))) files))
+  (when-let* ((files (denote-sort-get-directory-files regexp component reverse-sort nil exclude-regexp)))
     (mapcar
      (lambda (file)
        (if (string-prefix-p directory file)
            (substring file (length directory))
          file))
-     (denote-sort-get-directory-files regexp component reverse-sort nil exclude-regexp))))
+     files)))
 
 (defvar-local denote-sort-dired--last-arguments nil
   "The last `denote-sort-dired' arguments.")
-
-(defvar-local denote-sort-dired--last-files nil
-  "The last `denote-sort-dired' matched files (absolute paths).")
 
 (defun denote-sort-dired-revert (&rest _)
   "Revert the current `denote-sort-dired' buffer.
 This is used as the `revert-buffer-function' for `denote-sort-dired'
 buffers.  It uses the values stored in the buffer-local variable
 `denote-sort-dired--last-arguments'."
-  (pcase-let* ((`(,regexp ,component ,reverse-sort ,exclude-regexp ,files) denote-sort-dired--last-arguments))
+  (pcase-let* ((`(,regexp ,component ,reverse-sort ,exclude-regexp) denote-sort-dired--last-arguments))
     (dlet ((ls-lisp-use-insert-directory-program (progn (require 'ls-lisp) nil)))
       (if-let* ((directory (denote-directories-get-common-root))
-                (matched-files (denote-sort-dired--get-files regexp component reverse-sort exclude-regexp files directory)))
+                (matched-files (denote-sort-dired--get-files regexp component reverse-sort exclude-regexp directory)))
           (progn
             (setq-local dired-directory (cons directory matched-files))
             (dired-revert))
@@ -2118,20 +2112,20 @@ SORT-BY-COMPONENT, REVERSE, and EXCLUDE-REGEXP.
    expression.  This is done after REGEXP and OMIT-CURRENT have been
    applied.
 
-5. Optional FILES is a list of file paths.  If it is provided,
-  REGEXP and EXCLUDE-REGEXP are applied to it.  In
-  interactive use, FILES is ignored.
-
-When called from Lisp, the mandatory arguments are (i) a string,(ii) a
+When called from Lisp, the mandatory arguments are (i) a string, (ii) a
 symbol among `denote-sort-components', (iii) a nil or non-nil value,
-and (iv) a string, respectively."
+and (iv) a string, respectively.
+
+FILES is an old calling convention that is deprecated."
   (interactive (append (list (denote-files-matching-regexp-prompt)) (denote-sort-dired--prompts)))
+  (when files
+    (display-warning 'denote "FILES is no longer used by `denote-sort-dired' (alias `denote-dired')"))
   (pcase-let ((`(,component . ,reverse-sort) (denote-sort-dired--get-sort-parameters sort-by-component reverse)))
     (dlet ((dired-buffers nil)
            (ls-lisp-use-insert-directory-program (progn (require 'ls-lisp) nil)))
       (if-let* ((directory (and (not (null (denote-directories)))
                                 (denote-directories-get-common-root)))
-                (matched-files (denote-sort-dired--get-files regexp component reverse-sort exclude-regexp files directory))
+                (matched-files (denote-sort-dired--get-files regexp component reverse-sort exclude-regexp directory))
                 (buffer-name (funcall denote-sort-dired-buffer-name-function regexp sort-by-component reverse-sort exclude-regexp))
                 (dired-buffer (dired (cons directory matched-files))))
           (with-current-buffer dired-buffer
@@ -2145,7 +2139,6 @@ and (iv) a string, respectively."
                ((not (equal denote-sort-dired--last-arguments last-arguments))
                 (setq-local denote-sort-dired--last-arguments last-arguments)
                 (denote-sort-dired-revert))))
-            (setq-local denote-sort-dired--last-files matched-files)
             (setq-local revert-buffer-function #'denote-sort-dired-revert))
         (message "No matching files for: %s" regexp)))))
 
@@ -2160,7 +2153,7 @@ matching REGEXP from the buffer.
 This is not a new query.  It builds on top of the current `denote-dired'
 buffer's file list to operate only on those files."
   (interactive
-   (if denote-sort-dired--last-files
+   (if denote-sort-dired--last-arguments
        (or (denote--user-error-if-not-major-mode 'dired-mode)
            (let ((exclude-p current-prefix-arg))
              (list
@@ -2171,11 +2164,11 @@ buffer's file list to operate only on those files."
               exclude-p)))
      (user-error "This is not a `denote-dired' buffer")))
   (denote--user-error-if-not-major-mode 'dired-mode)
-  (if-let* ((files denote-sort-dired--last-files))
+  (if denote-sort-dired--last-arguments
       (pcase-let* ((`(,last-regexp ,component ,reverse-sort ,exclude-regexp ,_) denote-sort-dired--last-arguments))
         (if exclude-match
-            (denote-sort-dired last-regexp component reverse-sort regexp files)
-          (denote-sort-dired regexp component reverse-sort exclude-regexp files)))
+            (denote-sort-dired last-regexp component reverse-sort regexp)
+          (denote-sort-dired regexp component reverse-sort exclude-regexp)))
     (user-error "No last `denote-sort-dired' results to focus on")))
 
 ;;;; Keywords
