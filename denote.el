@@ -2117,6 +2117,7 @@ symbol among `denote-sort-components', (iii) a nil or non-nil value,
 and (iv) a string, respectively.
 
 FILES is an old calling convention that is deprecated."
+  (declare (advertised-calling-convention (regexp sort-by-component reverse exclude-regexp) "4.4.0"))
   (interactive (append (list (denote-files-matching-regexp-prompt)) (denote-sort-dired--prompts)))
   (when files
     (display-warning 'denote "FILES is no longer used by `denote-sort-dired' (alias `denote-dired')"))
