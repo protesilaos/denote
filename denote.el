@@ -2132,7 +2132,7 @@ FILES is an old calling convention that is deprecated."
             (rename-buffer buffer-name :unique)
             ;; I am adding the `denote-sort-dired--last-arguments' because the previous implementation
             ;; was not updating the existing Dired buffer after a subsequent `denote-sort-dired' call.
-            (let ((last-arguments (list regexp component reverse-sort exclude-regexp files)))
+            (let ((last-arguments (list regexp component reverse-sort exclude-regexp)))
               (cond
                ((null denote-sort-dired--last-arguments)
                 (setq-local denote-sort-dired--last-arguments last-arguments))
