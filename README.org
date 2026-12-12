@@ -2599,9 +2599,9 @@ Users can get a lot of value out of this simple yet effective
 arrangement, even if they have no knowledge of regular expressions.
 One thing to consider, for maximum effect, is to avoid using
 multi-word keywords as those can get hyphenated like the title and
-will thus interfere with the above: either set the user option
-~denote-allow-multi-word-keywords~ to nil or simply insert single
-words at the relevant prompts.
+will thus interfere with the above: either alter the user option
+~denote-file-name-slug-functions~ ([[#h:d375c6d2-92c7-425f-9d9d-219ff47ed2a3][User-defined sluggification of file name components]]),
+or simply insert single words at the relevant prompts.
 
 ** Define a completely custom identifier scheme
 :PROPERTIES:
