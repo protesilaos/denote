@@ -407,7 +407,7 @@ does not involve the time zone."
 (ert-deftest dt-denote--date-convert ()
   "Test that `denote--date-convert' works with dates."
   (should (equal (denote--date-convert '(26454 45206 461174 657000) :list) '(26454 45206 461174 657000)))
-  (should (equal (denote--date-convert '(26454 45206 461174 657000) :string) "2024-12-09 10:55:50"))
+  (should (equal (denote--date-convert (encode-time '(50 55 10 9 12 2024 nil -1 nil)) :string) "2024-12-09 10:55:50"))
   (should (equal (denote--date-convert nil :string) ""))
   (should (equal (denote--date-convert nil :list) nil))
   (should-error (denote--date-convert '(26454 45206 461174 657000) :not-valid-type))
