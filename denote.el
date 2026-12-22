@@ -1884,7 +1884,7 @@ sorting which relies on the identifier of each file name.
 With optional REVERSE as a non-nil value, reverse the sort order."
   (let ((files-to-sort (copy-sequence files)))
     (if (eq component 'random)
-        (denote-sort-random files)
+        (denote-sort-random files-to-sort)
       (let* ((sort-fn (pcase component
                         ((pred functionp) component)
                         ('identifier #'denote-sort-identifier-lessp)
@@ -1893,7 +1893,7 @@ With optional REVERSE as a non-nil value, reverse the sort order."
                         ('signature #'denote-sort-signature-lessp)
                         ('last-modified #'denote-sort-modified-time-greaterp)))
              (sorted-files (if sort-fn
-                               (sort files sort-fn)
+                               (sort files-to-sort sort-fn)
                              files-to-sort)))
         (if reverse
             (reverse sorted-files)
